@@ -19,11 +19,80 @@ else if (en) count <= count + 1;   // increments, wraps 1111 -> 0000
 else count <= count;                // holds present value
 
 ## Design / RTL Program
+```
+module up_counter (
+    input wire clk,
+    input wire rst,
+    input wire en,
+    output reg [3:0] count
+);
 
+always @(posedge clk or posedge rst)
+begin
+    if (rst)
+        count <= 4'b0000;
+    else if (en)
+        count <= count + 1'b1;
+    else
+        count <= count;
+end
+
+endmodule
+````
 
 
 ## Testbench Program
+````
+module tb7;
 
+reg clk, rst, en;
+wire [3:0] count;
+
+up_counter uut (
+    .clk(clk),
+    .rst(rst),
+    .en(en),
+    .count(count)
+);
+
+initial clk = 0;
+always #5 clk = ~clk;
+
+initial begin
+
+    $dumpfile("up_counter.vcd");
+    $dumpvars(0, tb7);
+
+    $monitor("Time=%0t rst=%b clk=%b en=%b | count=%b (%0d)",
+             $time, rst, clk, en, count, count);
+
+    rst = 1;
+    en = 0;
+    #7 rst = 0;
+
+    @(negedge clk);
+    @(negedge clk);
+
+    en = 1;
+    repeat (18) @(negedge clk);
+
+    en = 0;
+    @(negedge clk);
+    @(negedge clk);
+
+    rst = 1;
+    @(negedge clk);
+
+    rst = 0;
+    en = 1;
+    repeat (3) @(negedge clk);
+
+    #20 $finish;
+
+end
+
+endmodule
+````
 
 
 
@@ -89,6 +158,7 @@ The design was compiled and simulated using Synopsys VCS, and the functionality 
 
 ## Output
 
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/ea8e21ab-caf3-481b-bc50-cbdc95b46d5d" />
 
 
 ## Viva-Voce Questions
